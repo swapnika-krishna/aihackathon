@@ -1,0 +1,178 @@
+{
+  "users": [
+    {
+      "studentId": "241FA04509",
+      "department": "Campus Administration",
+      "createdAt": "2026-08-21T07:24:01.149Z",
+      "email": "jakkaswapnika@gmail.com",
+      "phone": "6281181993",
+      "role": "admin",
+      "year": "3",
+      "name": "krishna",
+      "notificationPreferences": {
+        "statusChangeAlerts": true,
+        "smsAlerts": true,
+        "emailAlerts": true
+      },
+      "id": "usr-1787297041149-gixfj",
+      "passwordHash": "$2b$10$kp1UQEXHKy0BMLrfOZgr5uB23q4NjBgEdhnkwyaDch7Wd7B.JeXeq"
+    },
+    {
+      "role": "student",
+      "passwordHash": "$2b$10$Opvegqh3QJUQJbAZRkD4jO6HUto1eqEeOy2xB/INiKZEc3Q/RZAgO",
+      "id": "usr-1787368731357-anpcx",
+      "phone": "9876543210",
+      "email": "rahul@example.com",
+      "studentId": "23CSE001",
+      "createdAt": "2026-08-22T03:18:51.357Z",
+      "year": "3",
+      "name": "Rahul Sharma",
+      "department": "Computer Science (CSE)",
+      "notificationPreferences": {
+        "smsAlerts": true,
+        "emailAlerts": true,
+        "statusChangeAlerts": true
+      }
+    }
+  ],
+  "complaints": [
+    {
+      "studentDepartment": "Computer Science (CSE)",
+      "severity": "Medium",
+      "studentYear": "3",
+      "history": [
+        {
+          "remark": "Complaint registered in campus portal.",
+          "changedByRole": "student",
+          "timestamp": "2026-08-22T03:20:08.981Z",
+          "complaintId": "CIV-2026-000003",
+          "changedBy": "Student (Rahul Sharma)",
+          "id": "hst-1787368808981-1",
+          "newStatus": "Submitted",
+          "action": "Complaint Submitted"
+        },
+        {
+          "timestamp": "2026-08-22T03:20:08.981Z",
+          "action": "AI Triage & Analysis Completed",
+          "id": "hst-1787368808981-2",
+          "complaintId": "CIV-2026-000003",
+          "changedByRole": "system",
+          "changedBy": "CivicMind AI Engine",
+          "remark": "Assigned Category: Water | Severity: Medium | Priority: P3 — Medium | Department: Maintenance Department (Plumbing Wing)",
+          "newStatus": "Submitted"
+        }
+      ],
+      "department": "Maintenance Department (Plumbing Wing)",
+      "id": "cmp-1787368808981-b347s",
+      "studentIdNumber": "23CSE001",
+      "title": "water leakage",
+      "aiSummary": "water leakage reported at A Block, Ground Floor (Near Boys Washroom). Issue analyzed for Maintenance Department (Plumbing Wing) attention.",
+      "updatedAt": "2026-08-22T03:20:08.981Z",
+      "studentPhone": "9876543210",
+      "estimatedResolutionTime": "Expected resolution within 24 hours",
+      "priority": "P3 — Medium",
+      "complaintId": "CIV-2026-000003",
+      "estimatedActionTime": "Expected action within 2 hours",
+      "studentName": "Rahul Sharma",
+      "studentEmail": "rahul@example.com",
+      "location": {
+        "floor": "Ground Floor",
+        "specificLocation": "Near Boys Washroom",
+        "block": "A Block"
+      },
+      "category": "Water",
+      "status": "Submitted",
+      "aiRawAnalysis": {
+        "estimatedResolutionTime": "Expected resolution within 24 hours",
+        "category": "Water",
+        "priority": "P3 — Medium",
+        "aiSummary": "water leakage reported at A Block, Ground Floor (Near Boys Washroom). Issue analyzed for Maintenance Department (Plumbing Wing) attention.",
+        "estimatedActionTime": "Expected action within 2 hours",
+        "responsibleDepartment": "Maintenance Department (Plumbing Wing)",
+        "severity": "Medium"
+      },
+      "createdAt": "2026-08-22T03:20:08.981Z",
+      "description": "water leakage",
+      "userId": "usr-1787368731357-anpcx"
+    }
+  ],
+  "complaintHistory": [
+    {
+      "id": "hst-1787297182904-1",
+      "complaintId": "CIV-2026-000001",
+      "newStatus": "Submitted",
+      "action": "Complaint Submitted",
+      "changedBy": "Student (Swapnika Jakka)",
+      "changedByRole": "student",
+      "remark": "Complaint registered in campus portal.",
+      "timestamp": "2026-08-21T07:26:22.904Z"
+    },
+    {
+      "id": "hst-1787297182904-2",
+      "complaintId": "CIV-2026-000001",
+      "newStatus": "Submitted",
+      "action": "AI Triage & Analysis Completed",
+      "changedBy": "CivicMind AI Engine",
+      "changedByRole": "system",
+      "remark": "Assigned Category: Water | Severity: High | Priority: P2 — High | Department: Maintenance Department",
+      "timestamp": "2026-08-21T07:26:22.904Z"
+    },
+    {
+      "id": "hst-1787297282011-fmr",
+      "complaintId": "CIV-2026-000001",
+      "previousStatus": "Submitted",
+      "newStatus": "Submitted",
+      "action": "Admin Updated Complaint Details",
+      "changedBy": "Admin (Campus Administrator)",
+      "changedByRole": "admin",
+      "remark": "Updated details (Dept: Maintenance Department, Priority: P2 — High)",
+      "timestamp": "2026-08-21T07:28:02.011Z"
+    },
+    {
+      "id": "hst-1787297299992-nhg",
+      "complaintId": "CIV-2026-000001",
+      "previousStatus": "Submitted",
+      "newStatus": "Resolved",
+      "action": "Status changed to Resolved",
+      "changedBy": "Admin (Campus Administrator)",
+      "changedByRole": "admin",
+      "remark": "Updated details (Dept: Maintenance Department, Priority: P2 — High)",
+      "timestamp": "2026-08-21T07:28:19.992Z"
+    },
+    {
+      "id": "hst-1787301783328-1",
+      "complaintId": "CIV-2026-000002",
+      "newStatus": "Submitted",
+      "action": "Complaint Submitted",
+      "changedBy": "Student (Swapnika Jakka)",
+      "changedByRole": "student",
+      "remark": "Complaint registered in campus portal.",
+      "timestamp": "2026-08-21T08:43:03.328Z"
+    },
+    {
+      "id": "hst-1787301783328-2",
+      "complaintId": "CIV-2026-000002",
+      "newStatus": "Submitted",
+      "action": "AI Triage & Analysis Completed",
+      "changedBy": "CivicMind AI Engine",
+      "changedByRole": "system",
+      "remark": "Assigned Category: Classroom | Severity: Medium | Priority: P3 — Medium | Department: Hostel Administration",
+      "timestamp": "2026-08-21T08:43:03.328Z"
+    },
+    {
+      "id": "hst-1787301979024-w2u",
+      "complaintId": "CIV-2026-000002",
+      "previousStatus": "Submitted",
+      "newStatus": "Under Review",
+      "action": "Status changed to Under Review",
+      "changedBy": "Admin (Campus Administrator)",
+      "changedByRole": "admin",
+      "remark": "Updated details (Dept: Maintenance Department, Priority: P3 — Normal)",
+      "timestamp": "2026-08-21T08:46:19.024Z"
+    }
+  ],
+  "counters": {
+    "year": 2026,
+    "complaintSeq": 3
+  }
+}

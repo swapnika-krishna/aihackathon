@@ -1,0 +1,10 @@
+{
+  "name": "Remix CivicResolve",
+  "description": "AI-powered campus complaint-to-resolution platform with intelligent triage, real-time tracking, and administrative SLA workflows.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
