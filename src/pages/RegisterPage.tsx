@@ -13,7 +13,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { CAMPUS_DEPARTMENTS_AND_DEGREES } from '../constants/campus';
+import { CAMPUS_DEPARTMENTS_AND_DEGREES, isValidRollNumber, ROLL_NUMBER_FORMAT_HINT } from '../constants/campus';
 
 interface RegisterPageProps {
   setCurrentView: (view: string) => void;
@@ -56,6 +56,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
       setError('Please enter your Student ID / Roll Number');
       return;
     }
+    if (!isValidRollNumber(formData.studentId.trim())) {
+      setError(`Invalid Roll Number. Roll number must be in the pattern 231FA04001 to 231FA04F80 (or 241, 251, 261 series e.g., 241FA04001).`);
+      return;
+    }
     if (!formData.email.trim()) {
       setError('Please enter your email address');
       return;
@@ -92,14 +96,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
 
   const handleDemoFill = () => {
     setFormData({
-      name: 'Rahul Sharma',
-      studentId: '23CSE001',
-      email: 'rahul@example.com',
-      phone: '9876543210',
-      department: 'Computer Science (CSE)',
+      name: 'Jakka Swapnika Krishna',
+      studentId: '241FA04509',
+      email: 'jakkaswapnikakrishna@gmail.com',
+      phone: '6281181993',
+      department: 'Computer Science & Engineering (CSE)',
       year: '3',
-      password: 'Rahul@123',
-      confirmPassword: 'Rahul@123',
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
     });
     setError(null);
   };
@@ -148,7 +152,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder="e.g. Jakka Swapnika Krishna"
                     className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                     required
                   />
@@ -156,9 +160,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Student ID / Roll No <span className="text-rose-400">*</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-medium text-zinc-300">
+                    Student ID / Roll No <span className="text-rose-400">*</span>
+                  </label>
+                  <span className="text-[10px] text-emerald-400/80 font-mono">
+                    Pattern: 231FA04001 - 231FA04F80
+                  </span>
+                </div>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
                     <GraduationCap className="w-4 h-4" />
@@ -168,7 +177,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="studentId"
                     value={formData.studentId}
                     onChange={handleChange}
-                    placeholder="e.g. 23CSE001"
+                    placeholder="e.g. 241FA04509 (or 231/241/251/261 series)"
                     className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 uppercase"
                     required
                   />
@@ -191,7 +200,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="e.g. rahul@example.com"
+                    placeholder="e.g. jakkaswapnikakrishna@gmail.com"
                     className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                     required
                   />
@@ -340,7 +349,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
               onClick={handleDemoFill}
               className="text-emerald-400 hover:text-emerald-300 underline font-medium flex items-center gap-1"
             >
-              <Sparkles className="w-3.5 h-3.5" /> Auto-fill Demo Data (Rahul, 23CSE001)
+              <Sparkles className="w-3.5 h-3.5" /> Auto-fill Demo Data (Swapnika Krishna, 241FA04509)
             </button>
 
             <button

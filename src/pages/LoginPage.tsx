@@ -103,8 +103,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const handleQuickFillStudent = () => {
     setSelectedRole('student');
-    setEmailOrId('rahul@example.com');
-    setPassword('Rahul@123');
+    setEmailOrId('jakkaswapnikakrishna@gmail.com');
+    setPassword('Password@123');
     setError(null);
   };
 
@@ -230,7 +230,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   type={selectedRole === 'admin' ? 'email' : 'text'}
                   value={emailOrId}
                   onChange={(e) => setEmailOrId(e.target.value)}
-                  placeholder={selectedRole === 'student' ? 'e.g. rahul@example.com or 23CSE001' : 'admin@civicmind.edu'}
+                  placeholder={selectedRole === 'student' ? 'e.g. jakkaswapnikakrishna@gmail.com or 241FA04509' : 'admin@civicmind.edu'}
                   className={`w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 transition-colors ${
                     selectedRole === 'admin' 
                       ? 'focus:ring-cyan-500/50 focus:border-cyan-500' 

@@ -238,7 +238,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
                   type="text"
                   value={accountInput}
                   onChange={(e) => setAccountInput(e.target.value)}
-                  placeholder={role === 'admin' ? 'jakkaswapnika@gmail.com' : 'e.g. rahul@example.com or 23CSE001'}
+                  placeholder={role === 'admin' ? 'jakkaswapnika@gmail.com' : 'e.g. jakkaswapnikakrishna@gmail.com or 241FA04509'}
                   className="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all"
                   required
                   autoFocus

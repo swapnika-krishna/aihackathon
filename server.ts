@@ -6,6 +6,7 @@ import { createServer as createViteServer } from 'vite';
 import { db } from './server/db.js';
 import { analyzeComplaintWithGemini } from './server/gemini.js';
 import { UserRole } from './src/types.js';
+import { isValidRollNumber } from './src/constants/campus.js';
 
 dotenv.config();
 
@@ -75,6 +76,15 @@ async function startServer() {
         return res.status(400).json({ error: 'Missing required registration fields' });
       }
 
+      const normalizedStudentId = studentId.trim().toUpperCase();
+
+      // Enforce Roll Number Pattern: 231FA04001 - 231FA04F80, 241, 251, 261
+      if (!isValidRollNumber(normalizedStudentId)) {
+        return res.status(400).json({
+          error: 'Invalid Roll Number format. Must be in the pattern 231FA04001 to 231FA04F80 (or 241, 251, 261 series).',
+        });
+      }
+
       // Check existing email
       const existingEmail = db.findUserByEmail(email);
       if (existingEmail) {
@@ -82,14 +92,14 @@ async function startServer() {
       }
 
       // Check existing student ID
-      const existingStudentId = db.findUserByStudentId(studentId);
+      const existingStudentId = db.findUserByStudentId(normalizedStudentId);
       if (existingStudentId) {
         return res.status(400).json({ error: 'An account with this Student ID / Roll No already exists.' });
       }
 
       const user = db.createUser({
         name,
-        studentId,
+        studentId: normalizedStudentId,
         email,
         phone: phone || '',
         department: department || 'General',

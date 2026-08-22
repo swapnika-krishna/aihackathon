@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   Building2, 
   PlusCircle, 
@@ -10,12 +10,11 @@ import {
   LayoutDashboard, 
   Sparkles, 
   Layers, 
-  Palette,
-  Image as ImageIcon
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { ThemeManagerModal } from './ThemeManagerModal';
 
 interface NavbarProps {
   currentView: string;
@@ -25,12 +24,15 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView }) => {
   const { user, logout } = useAuth();
-  const { settings } = useTheme();
-  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+  const { settings, toggleTheme } = useTheme();
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md transition-colors">
+      <header className={`sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors ${
+        settings.theme === 'light' 
+          ? 'border-zinc-200/90 bg-white/85 text-zinc-900' 
+          : 'border-zinc-800/80 bg-zinc-950/85 text-zinc-100'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             
@@ -38,26 +40,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView }) =
             <div 
               id="nav-brand-logo"
               onClick={() => setCurrentView(user ? (user.role === 'admin' ? 'admin-dashboard' : 'student-dashboard') : 'launch')}
-              className="flex items-center gap-3 cursor-pointer group"
+              className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 p-[1.5px] shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all duration-300">
-                <div className="w-full h-full bg-zinc-950 rounded-[10px] flex items-center justify-center">
-                  <Building2 className="w-5 h-5 text-emerald-400" />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 p-[1.5px] shadow-md shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all duration-300">
+                <div className={`w-full h-full rounded-[9px] flex items-center justify-center ${
+                  settings.theme === 'light' ? 'bg-white' : 'bg-zinc-950'
+                }`}>
+                  <Building2 className="w-4.5 h-4.5 text-emerald-500" />
                 </div>
               </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xl font-bold tracking-tight text-zinc-100 group-hover:text-white transition-colors">
-                    CivicMind
-                  </span>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <Sparkles className="w-2.5 h-2.5 mr-0.5" /> AI Campus
-                  </span>
-                </div>
-                <p className="text-[11px] text-zinc-400 hidden sm:block">
-                  Complaint-to-Resolution Platform
-                </p>
-              </div>
+              <span className={`text-xl font-bold tracking-tight transition-colors ${
+                settings.theme === 'light' ? 'text-zinc-900 group-hover:text-emerald-600' : 'text-zinc-100 group-hover:text-white'
+              }`}>
+                CivicMind
+              </span>
             </div>
 
             {/* Desktop Navigation */}
@@ -206,17 +202,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView }) =
                   </button>
                 </div>
 
-                {/* Top Right Corner Theme & Campus Background Manager Trigger */}
+                {/* Top Right Corner Direct White / Black Theme Toggle Button */}
                 <button
                   id="nav-btn-theme-top-right"
-                  onClick={() => setIsThemeModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900/90 hover:bg-zinc-800 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 transition-all shadow-sm hover:shadow-emerald-500/10 ml-1"
-                  title="Theme & Campus Background Settings"
+                  onClick={toggleTheme}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all shadow-sm relative ml-1 ${
+                    settings.theme === 'light'
+                      ? 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-800 hover:text-zinc-950'
+                      : 'bg-zinc-900/90 hover:bg-zinc-800 border-zinc-800 text-amber-400 hover:text-amber-300'
+                  }`}
+                  title={settings.theme === 'light' ? 'Switch to Black Theme (Dark Mode)' : 'Switch to White Theme (Light Mode)'}
+                  aria-label="Toggle White or Black Theme"
                 >
-                  <Palette className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="inline">Theme</span>
-                  {settings.isBgEnabled && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  {settings.theme === 'light' ? (
+                    <Moon className="w-4 h-4 text-zinc-700" />
+                  ) : (
+                    <Sun className="w-4 h-4 text-amber-400" />
                   )}
                 </button>
               </nav>
@@ -226,7 +227,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView }) =
                 <button
                   id="nav-btn-guest-track"
                   onClick={() => setCurrentView('track-complaint')}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 transition-colors"
+                  className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                    settings.theme === 'light'
+                      ? 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+                  }`}
                 >
                   <Search className="w-4 h-4" />
                   <span>Track By ID</span>
@@ -240,17 +245,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView }) =
                   Campus Login
                 </button>
 
-                {/* Top Right Corner Theme & Background button for guests */}
+                {/* Top Right Corner Direct White / Black Theme Toggle Button for guests */}
                 <button
                   id="nav-btn-guest-theme-top-right"
-                  onClick={() => setIsThemeModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 hover:bg-zinc-800 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 transition-colors shadow-sm hover:shadow-emerald-500/10"
-                  title="Theme & Campus Background Settings"
+                  onClick={toggleTheme}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border transition-all shadow-sm relative ${
+                    settings.theme === 'light'
+                      ? 'bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-800 hover:text-zinc-950'
+                      : 'bg-zinc-900/90 hover:bg-zinc-800 border-zinc-800 text-amber-400 hover:text-amber-300'
+                  }`}
+                  title={settings.theme === 'light' ? 'Switch to Black Theme (Dark Mode)' : 'Switch to White Theme (Light Mode)'}
+                  aria-label="Toggle White or Black Theme"
                 >
-                  <Palette className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="inline">Theme</span>
-                  {settings.isBgEnabled && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  {settings.theme === 'light' ? (
+                    <Moon className="w-4 h-4 text-zinc-700" />
+                  ) : (
+                    <Sun className="w-4 h-4 text-amber-400" />
                   )}
                 </button>
               </div>
@@ -259,12 +269,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setCurrentView }) =
           </div>
         </div>
       </header>
-
-      {/* Theme & Background Customizer Modal */}
-      <ThemeManagerModal
-        isOpen={isThemeModalOpen}
-        onClose={() => setIsThemeModalOpen(false)}
-      />
     </>
   );
 };

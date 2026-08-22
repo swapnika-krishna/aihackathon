@@ -85,6 +85,8 @@ class Database {
 
     // Ensure designated admin krishna (jakkaswapnika@gmail.com) exists
     this.ensureAdminAccount();
+    // Ensure default student Jakka Swapnika Krishna (jakkaswapnikakrishna@gmail.com / 241FA04509) exists
+    this.ensureStudentAccount();
 
     // 2. Initialize Firebase Firestore Cloud Database
     try {
@@ -200,6 +202,67 @@ class Database {
     this.saveLocal();
     if (this.firestoreDb && admin) {
       this.persistUserToCloud(admin);
+    }
+  }
+
+  private ensureStudentAccount() {
+    const salt = bcrypt.genSaltSync(10);
+    const studentPasswordHash = bcrypt.hashSync('Password@123', salt);
+
+    let student = this.data.users.find(
+      (u) =>
+        u.email.toLowerCase().trim() === 'jakkaswapnikakrishna@gmail.com' ||
+        (u.studentId && u.studentId.toUpperCase().trim() === '241FA04509')
+    );
+
+    if (student) {
+      student.name = 'Jakka Swapnika Krishna';
+      student.email = 'jakkaswapnikakrishna@gmail.com';
+      student.studentId = '241FA04509';
+      student.phone = '6281181993';
+      student.department = 'Computer Science & Engineering (CSE)';
+      student.year = '3';
+      student.role = 'student';
+      student.passwordHash = studentPasswordHash;
+    } else {
+      student = {
+        id: 'usr-student-swapnika',
+        name: 'Jakka Swapnika Krishna',
+        studentId: '241FA04509',
+        email: 'jakkaswapnikakrishna@gmail.com',
+        phone: '6281181993',
+        department: 'Computer Science & Engineering (CSE)',
+        year: '3',
+        role: 'student',
+        passwordHash: studentPasswordHash,
+        createdAt: new Date().toISOString(),
+        notificationPreferences: {
+          emailAlerts: true,
+          smsAlerts: true,
+          statusChangeAlerts: true,
+        },
+      };
+      this.data.users.push(student);
+    }
+
+    // Clean up old demo user if present
+    this.data.users = this.data.users.filter(
+      (u) => !(u.email.toLowerCase() === 'rahul@example.com' && u.id !== student?.id)
+    );
+
+    // Update any complaints assigned to old email to new student
+    this.data.complaints.forEach((c) => {
+      if (c.studentEmail === 'rahul@example.com' || c.studentIdNumber === '231FA04001') {
+        c.studentEmail = 'jakkaswapnikakrishna@gmail.com';
+        c.studentIdNumber = '241FA04509';
+        c.studentName = 'Jakka Swapnika Krishna';
+        c.userId = student!.id;
+      }
+    });
+
+    this.saveLocal();
+    if (this.firestoreDb && student) {
+      this.persistUserToCloud(student);
     }
   }
 

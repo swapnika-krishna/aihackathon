@@ -3,7 +3,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { CampusBackground } from './components/CampusBackground';
 import { Navbar } from './components/Navbar';
-import { HackathonDemoBar } from './components/HackathonDemoBar';
 import { LaunchPage } from './pages/LaunchPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -106,29 +105,21 @@ const MainApp: React.FC = () => {
 
   const getContainerBgClass = () => {
     if (!settings.isBgEnabled) {
-      if (settings.theme === 'light') return 'bg-zinc-100 text-zinc-900';
-      if (settings.theme === 'midnight') return 'bg-slate-950 text-slate-100';
-      if (settings.theme === 'emerald') return 'bg-[#04140f] text-emerald-100';
+      if (settings.theme === 'light') return 'bg-white text-zinc-900';
       return 'bg-zinc-950 text-zinc-100';
     }
-    // When campus background is enabled, allow the blurred image to show through with slight transparency
-    if (settings.theme === 'light') return 'bg-zinc-100/70 text-zinc-900';
-    return 'bg-zinc-950/70 text-zinc-100';
+    // When campus background is enabled
+    if (settings.theme === 'light') return 'bg-white/40 text-zinc-900';
+    return 'bg-zinc-950/40 text-zinc-100';
   };
 
   return (
     <div className={`min-h-screen relative flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 transition-colors duration-300 ${getContainerBgClass()}`}>
       
-      {/* Blurred Campus Background Layer */}
-      <CampusBackground />
+      {/* Campus Background Layer */}
+      <CampusBackground currentView={currentView} />
 
-      {/* Top Hackathon Demo Flow Quick Switcher */}
-      <HackathonDemoBar
-        currentView={currentView}
-        setCurrentView={setCurrentView}
-      />
-
-      {/* Navigation Bar with Theme & Background Switcher */}
+      {/* Navigation Bar with Theme Switcher */}
       <Navbar
         currentView={currentView}
         setCurrentView={setCurrentView}
@@ -141,19 +132,21 @@ const MainApp: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-zinc-900/80 bg-zinc-950/80 backdrop-blur-md py-6 text-center text-xs text-zinc-400">
+      <footer className={`relative z-10 border-t backdrop-blur-md py-6 text-center text-xs transition-colors ${
+        settings.theme === 'light'
+          ? 'border-zinc-200/90 bg-white/80 text-zinc-600'
+          : 'border-zinc-900/80 bg-zinc-950/80 text-zinc-400'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="font-semibold text-zinc-300">CivicMind Campus Node</span>
-            <span className="text-zinc-600">|</span>
-            <span className="text-emerald-400 font-mono text-[11px]">Cloud Firestore Persistent DB</span>
-            <span className="text-zinc-600">|</span>
-            <span>Gemini AI Triage Engine v2.4</span>
+            <span className={`font-semibold ${settings.theme === 'light' ? 'text-zinc-800' : 'text-zinc-300'}`}>CivicMind</span>
+            <span className={settings.theme === 'light' ? 'text-zinc-300' : 'text-zinc-600'}>|</span>
+            <span className={settings.theme === 'light' ? 'text-zinc-600' : 'text-zinc-400'}>© {new Date().getFullYear()} CivicMind. All rights reserved.</span>
           </div>
 
-          <div className="flex items-center gap-2 text-zinc-400">
-            <span>Built with real-time campus tracking & intelligent SLA resolution</span>
+          <div className={`flex items-center gap-2 ${settings.theme === 'light' ? 'text-zinc-600' : 'text-zinc-400'}`}>
+            <span>Built by <strong className="font-medium text-emerald-500">Digital Minds</strong></span>
           </div>
         </div>
       </footer>

@@ -1,43 +1,43 @@
 {
   "users": [
     {
-      "studentId": "241FA04509",
+      "email": "jakkaswapnika@gmail.com",
+      "role": "admin",
+      "phone": "6281181993",
+      "id": "usr-1787297041149-gixfj",
+      "name": "krishna",
+      "passwordHash": "$2b$10$ZiHzS881M9esADMpgw8ltOT0SWdfBT1NA4wNotOn7ZVnB/uxJHCXq",
       "department": "Campus Administration",
       "createdAt": "2026-08-21T07:24:01.149Z",
-      "email": "jakkaswapnika@gmail.com",
-      "phone": "6281181993",
-      "role": "admin",
-      "year": "3",
-      "name": "krishna",
       "notificationPreferences": {
         "statusChangeAlerts": true,
         "smsAlerts": true,
         "emailAlerts": true
       },
-      "id": "usr-1787297041149-gixfj",
-      "passwordHash": "$2b$10$kp1UQEXHKy0BMLrfOZgr5uB23q4NjBgEdhnkwyaDch7Wd7B.JeXeq"
+      "studentId": "241FA04509",
+      "year": "3"
     },
     {
-      "role": "student",
-      "passwordHash": "$2b$10$Opvegqh3QJUQJbAZRkD4jO6HUto1eqEeOy2xB/INiKZEc3Q/RZAgO",
-      "id": "usr-1787368731357-anpcx",
-      "phone": "9876543210",
-      "email": "rahul@example.com",
-      "studentId": "23CSE001",
       "createdAt": "2026-08-22T03:18:51.357Z",
+      "studentId": "241FA04509",
       "year": "3",
-      "name": "Rahul Sharma",
-      "department": "Computer Science (CSE)",
+      "phone": "6281181993",
       "notificationPreferences": {
+        "statusChangeAlerts": true,
         "smsAlerts": true,
-        "emailAlerts": true,
-        "statusChangeAlerts": true
-      }
+        "emailAlerts": true
+      },
+      "email": "jakkaswapnikakrishna@gmail.com",
+      "name": "Jakka Swapnika Krishna",
+      "passwordHash": "$2b$10$ZiHzS881M9esADMpgw8ltOT0SWdfBT1NA4wNotOn7ZVnB/uxJHCXq",
+      "id": "usr-1787368731357-anpcx",
+      "department": "Computer Science & Engineering (CSE)",
+      "role": "student"
     }
   ],
   "complaints": [
     {
-      "studentDepartment": "Computer Science (CSE)",
+      "studentDepartment": "Computer Science & Engineering (CSE)",
       "severity": "Medium",
       "studentYear": "3",
       "history": [
@@ -46,7 +46,7 @@
           "changedByRole": "student",
           "timestamp": "2026-08-22T03:20:08.981Z",
           "complaintId": "CIV-2026-000003",
-          "changedBy": "Student (Rahul Sharma)",
+          "changedBy": "Student (Jakka Swapnika Krishna)",
           "id": "hst-1787368808981-1",
           "newStatus": "Submitted",
           "action": "Complaint Submitted"
@@ -64,17 +64,17 @@
       ],
       "department": "Maintenance Department (Plumbing Wing)",
       "id": "cmp-1787368808981-b347s",
-      "studentIdNumber": "23CSE001",
+      "studentIdNumber": "241FA04509",
       "title": "water leakage",
       "aiSummary": "water leakage reported at A Block, Ground Floor (Near Boys Washroom). Issue analyzed for Maintenance Department (Plumbing Wing) attention.",
       "updatedAt": "2026-08-22T03:20:08.981Z",
-      "studentPhone": "9876543210",
+      "studentPhone": "6281181993",
       "estimatedResolutionTime": "Expected resolution within 24 hours",
       "priority": "P3 — Medium",
       "complaintId": "CIV-2026-000003",
       "estimatedActionTime": "Expected action within 2 hours",
-      "studentName": "Rahul Sharma",
-      "studentEmail": "rahul@example.com",
+      "studentName": "Jakka Swapnika Krishna",
+      "studentEmail": "jakkaswapnikakrishna@gmail.com",
       "location": {
         "floor": "Ground Floor",
         "specificLocation": "Near Boys Washroom",

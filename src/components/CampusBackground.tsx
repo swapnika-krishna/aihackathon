@@ -1,19 +1,38 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
-export const CampusBackground: React.FC = () => {
-  const { settings } = useTheme();
+interface CampusBackgroundProps {
+  currentView?: string;
+}
 
-  if (!settings.isBgEnabled || !settings.bgImageUrl) {
+export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView = 'launch' }) => {
+  const { settings, getPageBackground } = useTheme();
+  const [activeImageUrl, setActiveImageUrl] = useState<string>('');
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const targetImageUrl = getPageBackground(currentView);
+
+  useEffect(() => {
+    if (targetImageUrl && targetImageUrl !== activeImageUrl) {
+      setIsTransitioning(true);
+      const timer = setTimeout(() => {
+        setActiveImageUrl(targetImageUrl);
+        setIsTransitioning(false);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [targetImageUrl, activeImageUrl]);
+
+  if (!settings.isBgEnabled || !targetImageUrl) {
     return null;
   }
 
-  // Determine overlay color class based on theme and tint
+  // Determine overlay color based on theme and tint
   const getOverlayBackground = () => {
     const opacity = settings.overlayOpacity;
     
     if (settings.theme === 'light') {
-      return `rgba(244, 244, 245, ${Math.min(0.96, opacity + 0.05)})`;
+      return `rgba(255, 255, 255, ${Math.min(0.92, Math.max(0.75, opacity))})`;
     }
 
     switch (settings.overlayTint) {
@@ -29,23 +48,26 @@ export const CampusBackground: React.FC = () => {
     }
   };
 
+  const currentDisplayUrl = activeImageUrl || targetImageUrl;
+
   return (
     <div 
       aria-hidden="true" 
-      className="fixed inset-0 pointer-events-none -z-20 overflow-hidden select-none transition-all duration-700 ease-in-out"
+      className="fixed inset-0 pointer-events-none -z-20 overflow-hidden select-none"
     >
-      {/* Blurred Campus Image Layer with slight scale to eliminate edge blur bleeding */}
+      {/* Crisp Clear Campus Image Layer */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700 ease-out"
+        className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700 ease-in-out ${
+          isTransitioning ? 'opacity-85 scale-[1.02]' : 'opacity-100 scale-100'
+        }`}
         style={{
-          backgroundImage: `url("${settings.bgImageUrl}")`,
-          filter: `blur(${settings.blurAmount}px)`,
-          transform: 'scale(1.08)',
+          backgroundImage: `url("${currentDisplayUrl}")`,
+          filter: settings.blurAmount > 0 ? `blur(${settings.blurAmount}px)` : 'none',
           transformOrigin: 'center center',
         }}
       />
 
-      {/* Adaptive Tint & Darkness Overlay */}
+      {/* Adaptive Tint & Darkness Overlay for text readability */}
       <div
         className="absolute inset-0 transition-colors duration-500"
         style={{
@@ -53,9 +75,13 @@ export const CampusBackground: React.FC = () => {
         }}
       />
 
-      {/* Subtle vignette gradient for enhanced contrast */}
+      {/* Subtle vignette gradient for enhanced depth & contrast */}
       <div 
-        className="absolute inset-0 bg-radial-gradient from-transparent via-zinc-950/20 to-zinc-950/80 pointer-events-none" 
+        className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
+          settings.theme === 'light'
+            ? 'bg-gradient-to-b from-white/10 via-transparent to-white/40'
+            : 'bg-radial-gradient from-transparent via-zinc-950/10 to-zinc-950/60'
+        }`} 
       />
     </div>
   );
