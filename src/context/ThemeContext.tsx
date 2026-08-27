@@ -24,64 +24,71 @@ export const WEBPAGE_BACKGROUND_CONFIGS: WebpageBackgroundConfig[] = [
     key: 'launch',
     title: 'Portal Launch & Gateway',
     description: 'A Block - Vignan Main Building & University Grand Entrance',
-    defaultUrl: '/images/Ablock.jpg',
+    defaultUrl: '/images/Ablock.webp',
     presetName: 'A Block (Vignan Main Building)',
   },
   {
     key: 'login',
     title: 'Campus Portal Login',
     description: 'H Block - Aryabhatta Bhavan Academic Complex',
-    defaultUrl: '/images/hblock.jpg',
+    defaultUrl: '/images/hblock.webp',
     presetName: 'H Block (Aryabhatta Bhavan)',
   },
   {
     key: 'register',
     title: 'Student Registration',
     description: 'U Block - Sri Visweswarayya Bhavan Dome Complex',
-    defaultUrl: '/images/ublock.jpg',
+    defaultUrl: '/images/ublock.webp',
     presetName: 'U Block (Sri Visweswarayya Bhavan)',
   },
   {
     key: 'student-dashboard',
     title: 'Student Dashboard',
     description: 'A Block - Main University Complex & Quad',
-    defaultUrl: '/images/Ablock.jpg',
+    defaultUrl: '/images/Ablock.webp',
     presetName: 'A Block (Campus Promenade)',
   },
   {
     key: 'submit-complaint',
     title: 'Submit Complaint',
     description: 'H Block - Aryabhatta Bhavan Innovation & Lab Wing',
-    defaultUrl: '/images/hblock.jpg',
-    presetName: 'H Block (Engineering Wing)',
+    defaultUrl: '/images/hblock.webp',
+    presetName: 'H Block (Aryabhatta Bhavan)',
   },
   {
     key: 'track-complaint',
     title: 'Live SLA Tracker',
     description: 'U Block - Sri Visweswarayya Bhavan Grand Wing',
-    defaultUrl: '/images/ublock.jpg',
-    presetName: 'U Block (Visweswarayya Wing)',
+    defaultUrl: '/images/ublock.webp',
+    presetName: 'U Block (Sri Visweswarayya Bhavan)',
   },
   {
     key: 'my-complaints',
     title: 'Complaint History & Archive',
-    description: 'A Block - University Administration & Central Block',
-    defaultUrl: '/images/Ablock.jpg',
-    presetName: 'A Block (Central Campus)',
+    description: 'NTR Vignan Central Library & Student Knowledge Center',
+    defaultUrl: '/images/library.webp',
+    presetName: 'NTR Vignan Library',
   },
   {
     key: 'profile',
     title: 'Student Profile & Security',
-    description: 'U Block - Sri Visweswarayya Bhavan & Student Facilities',
-    defaultUrl: '/images/ublock.jpg',
-    presetName: 'U Block (Student Pavilion)',
+    description: 'NTR Vignan Central Library & Student Affairs Pavilion',
+    defaultUrl: '/images/library.webp',
+    presetName: 'NTR Vignan Library',
   },
   {
     key: 'admin-dashboard',
     title: 'Campus Administration',
     description: 'A Block - Executive University Governance Block',
-    defaultUrl: '/images/Ablock.jpg',
+    defaultUrl: '/images/Ablock.webp',
     presetName: 'A Block (Administration Block)',
+  },
+  {
+    key: 'admin-complaints',
+    title: 'Manage Campus Complaints',
+    description: 'H Block - Aryabhatta Bhavan Academic & Labs Wing',
+    defaultUrl: '/images/hblock.webp',
+    presetName: 'H Block (Aryabhatta Bhavan)',
   },
 ];
 
@@ -90,25 +97,33 @@ export const CAMPUS_BACKGROUND_PRESETS: CampusBackgroundPreset[] = [
     id: 'preset-ablock',
     name: 'A Block (Vignan Main Building)',
     category: 'University Main Facade',
-    url: '/images/Ablock.jpg',
-    thumbnail: '/images/Ablock.jpg',
-    pageRecommendation: 'Portal Launch & Dashboards',
+    url: '/images/Ablock.webp',
+    thumbnail: '/images/Ablock.webp',
+    pageRecommendation: 'Portal Launch, Dashboard & Administration',
   },
   {
     id: 'preset-hblock',
     name: 'H Block (Aryabhatta Bhavan)',
     category: 'Academic & Engineering Complex',
-    url: '/images/hblock.jpg',
-    thumbnail: '/images/hblock.jpg',
+    url: '/images/hblock.webp',
+    thumbnail: '/images/hblock.webp',
     pageRecommendation: 'Login & Complaint Submission',
   },
   {
     id: 'preset-ublock',
     name: 'U Block (Sri Visweswarayya Bhavan)',
     category: 'Classical Dome Architecture',
-    url: '/images/ublock.jpg',
-    thumbnail: '/images/ublock.jpg',
-    pageRecommendation: 'Registration & SLA Tracking',
+    url: '/images/ublock.webp',
+    thumbnail: '/images/ublock.webp',
+    pageRecommendation: 'Registration & Live SLA Tracker',
+  },
+  {
+    id: 'preset-library',
+    name: 'NTR Vignan Central Library',
+    category: 'Knowledge & Student Resource Center',
+    url: '/images/library.webp',
+    thumbnail: '/images/library.webp',
+    pageRecommendation: 'Complaint Archive & Student Profile',
   },
 ];
 
@@ -148,11 +163,11 @@ const DEFAULT_SETTINGS: ThemeSettings = {
   pageBackgrounds: { ...DEFAULT_PAGE_BACKGROUNDS },
   selectedPresetId: 'preset-launch',
   blurAmount: 0,
-  overlayOpacity: 0.45,
+  overlayOpacity: 0.30,
   overlayTint: 'zinc',
 };
 
-const THEME_STORAGE_KEY = 'civicmind_theme_settings_v5';
+const THEME_STORAGE_KEY = 'civicmind_theme_settings_v10';
 const CUSTOM_IMAGES_STORAGE_KEY = 'civicmind_custom_campus_images_v2';
 
 interface ThemeContextType {
@@ -280,7 +295,13 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const getPageBackground = (pageKey?: string): string => {
     if (!settings.isBgEnabled) return '';
     if (settings.usePerWebpageBackgrounds && pageKey) {
-      // Normalize admin views
+      if (settings.pageBackgrounds[pageKey]) {
+        return settings.pageBackgrounds[pageKey];
+      }
+      if (DEFAULT_PAGE_BACKGROUNDS[pageKey]) {
+        return DEFAULT_PAGE_BACKGROUNDS[pageKey];
+      }
+      // Normalize any admin sub-views if not directly specified
       const normalizedKey = pageKey.startsWith('admin-') ? 'admin-dashboard' : pageKey;
       if (settings.pageBackgrounds[normalizedKey]) {
         return settings.pageBackgrounds[normalizedKey];

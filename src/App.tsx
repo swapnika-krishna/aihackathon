@@ -108,9 +108,9 @@ const MainApp: React.FC = () => {
       if (settings.theme === 'light') return 'bg-white text-zinc-900';
       return 'bg-zinc-950 text-zinc-100';
     }
-    // When campus background is enabled
-    if (settings.theme === 'light') return 'bg-white/40 text-zinc-900';
-    return 'bg-zinc-950/40 text-zinc-100';
+    // Transparent container so CampusBackground layer is clearly visible
+    if (settings.theme === 'light') return 'bg-transparent text-zinc-900';
+    return 'bg-transparent text-zinc-100';
   };
 
   return (

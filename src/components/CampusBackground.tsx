@@ -7,19 +7,30 @@ interface CampusBackgroundProps {
 
 export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView = 'launch' }) => {
   const { settings, getPageBackground } = useTheme();
-  const [activeImageUrl, setActiveImageUrl] = useState<string>('');
-  const [isTransitioning, setIsTransitioning] = useState(false);
-
   const targetImageUrl = getPageBackground(currentView);
+  const [activeImageUrl, setActiveImageUrl] = useState<string>(targetImageUrl || '/images/Ablock.jpg');
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   useEffect(() => {
     if (targetImageUrl && targetImageUrl !== activeImageUrl) {
       setIsTransitioning(true);
-      const timer = setTimeout(() => {
+      // Preload image
+      const img = new Image();
+      img.src = targetImageUrl;
+      img.onload = () => {
         setActiveImageUrl(targetImageUrl);
         setIsTransitioning(false);
-      }, 150);
-      return () => clearTimeout(timer);
+      };
+      img.onerror = () => {
+        // Fallback to jpg if webp fails
+        if (targetImageUrl.endsWith('.webp')) {
+          const fallback = targetImageUrl.replace('.webp', '.jpg');
+          setActiveImageUrl(fallback);
+        } else {
+          setActiveImageUrl(targetImageUrl);
+        }
+        setIsTransitioning(false);
+      };
     }
   }, [targetImageUrl, activeImageUrl]);
 
@@ -32,7 +43,7 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
     const opacity = settings.overlayOpacity;
     
     if (settings.theme === 'light') {
-      return `rgba(255, 255, 255, ${Math.min(0.92, Math.max(0.75, opacity))})`;
+      return `rgba(255, 255, 255, ${Math.min(0.85, Math.max(0.20, opacity))})`;
     }
 
     switch (settings.overlayTint) {
@@ -53,12 +64,12 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
   return (
     <div 
       aria-hidden="true" 
-      className="fixed inset-0 pointer-events-none -z-20 overflow-hidden select-none"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
     >
       {/* Crisp Clear Campus Image Layer */}
       <div
         className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700 ease-in-out ${
-          isTransitioning ? 'opacity-85 scale-[1.02]' : 'opacity-100 scale-100'
+          isTransitioning ? 'opacity-90 scale-[1.02]' : 'opacity-100 scale-100'
         }`}
         style={{
           backgroundImage: `url("${currentDisplayUrl}")`,
@@ -79,8 +90,8 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
       <div 
         className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
           settings.theme === 'light'
-            ? 'bg-gradient-to-b from-white/10 via-transparent to-white/40'
-            : 'bg-radial-gradient from-transparent via-zinc-950/10 to-zinc-950/60'
+            ? 'bg-gradient-to-b from-white/10 via-transparent to-white/30'
+            : 'bg-radial-gradient from-transparent via-zinc-950/5 to-zinc-950/40'
         }`} 
       />
     </div>
