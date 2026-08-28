@@ -1,178 +1,129 @@
 {
   "users": [
     {
+      "department": "Campus Administration",
+      "notificationPreferences": {
+        "statusChangeAlerts": true,
+        "smsAlerts": true,
+        "emailAlerts": true
+      },
+      "passwordHash": "$2b$10$pK/sLE4Rfbn99VGulmW/XOeDnI2EzfOFcqtOGE7F5lj5YJ3/wW47i",
       "email": "jakkaswapnika@gmail.com",
+      "year": "3",
+      "id": "usr-1787297041149-gixfj",
+      "studentId": "241FA04509",
       "role": "admin",
       "phone": "6281181993",
-      "id": "usr-1787297041149-gixfj",
-      "name": "krishna",
-      "passwordHash": "$2b$10$ZiHzS881M9esADMpgw8ltOT0SWdfBT1NA4wNotOn7ZVnB/uxJHCXq",
-      "department": "Campus Administration",
       "createdAt": "2026-08-21T07:24:01.149Z",
-      "notificationPreferences": {
-        "statusChangeAlerts": true,
-        "smsAlerts": true,
-        "emailAlerts": true
-      },
-      "studentId": "241FA04509",
-      "year": "3"
+      "name": "krishna"
     },
     {
-      "createdAt": "2026-08-22T03:18:51.357Z",
-      "studentId": "241FA04509",
+      "name": "Rahul Sharma",
+      "phone": "9876543210",
+      "role": "student",
+      "department": "Computer Science (CSE)",
+      "passwordHash": "$2b$10$Opvegqh3QJUQJbAZRkD4jO6HUto1eqEeOy2xB/INiKZEc3Q/RZAgO",
       "year": "3",
-      "phone": "6281181993",
+      "id": "usr-1787368731357-anpcx",
+      "createdAt": "2026-08-22T03:18:51.357Z",
+      "email": "rahul@example.com",
+      "notificationPreferences": {
+        "smsAlerts": true,
+        "statusChangeAlerts": true,
+        "emailAlerts": true
+      },
+      "studentId": "23CSE001"
+    },
+    {
+      "createdAt": "2026-08-22T09:12:57.136Z",
+      "id": "usr-1787389977136-adgap",
+      "studentId": "241FA04491",
+      "phone": "06281181993",
       "notificationPreferences": {
         "statusChangeAlerts": true,
         "smsAlerts": true,
         "emailAlerts": true
       },
-      "email": "jakkaswapnikakrishna@gmail.com",
-      "name": "Jakka Swapnika Krishna",
-      "passwordHash": "$2b$10$ZiHzS881M9esADMpgw8ltOT0SWdfBT1NA4wNotOn7ZVnB/uxJHCXq",
-      "id": "usr-1787368731357-anpcx",
+      "year": "3",
       "department": "Computer Science & Engineering (CSE)",
+      "passwordHash": "$2b$10$Y4D2Zj5ehNEZwc1nshacs.PEyetvdwRJIQBqeT67940DBX8XEwXJK",
+      "name": "Swapnika Krishna Jakka",
+      "email": "jakkatejas@gmail.com",
       "role": "student"
-    }
-  ],
-  "complaints": [
+    },
     {
-      "studentDepartment": "Computer Science & Engineering (CSE)",
-      "severity": "Medium",
-      "studentYear": "3",
-      "history": [
-        {
-          "remark": "Complaint registered in campus portal.",
-          "changedByRole": "student",
-          "timestamp": "2026-08-22T03:20:08.981Z",
-          "complaintId": "CIV-2026-000003",
-          "changedBy": "Student (Jakka Swapnika Krishna)",
-          "id": "hst-1787368808981-1",
-          "newStatus": "Submitted",
-          "action": "Complaint Submitted"
-        },
-        {
-          "timestamp": "2026-08-22T03:20:08.981Z",
-          "action": "AI Triage & Analysis Completed",
-          "id": "hst-1787368808981-2",
-          "complaintId": "CIV-2026-000003",
-          "changedByRole": "system",
-          "changedBy": "CivicMind AI Engine",
-          "remark": "Assigned Category: Water | Severity: Medium | Priority: P3 — Medium | Department: Maintenance Department (Plumbing Wing)",
-          "newStatus": "Submitted"
-        }
-      ],
-      "department": "Maintenance Department (Plumbing Wing)",
-      "id": "cmp-1787368808981-b347s",
-      "studentIdNumber": "241FA04509",
-      "title": "water leakage",
-      "aiSummary": "water leakage reported at A Block, Ground Floor (Near Boys Washroom). Issue analyzed for Maintenance Department (Plumbing Wing) attention.",
-      "updatedAt": "2026-08-22T03:20:08.981Z",
-      "studentPhone": "6281181993",
-      "estimatedResolutionTime": "Expected resolution within 24 hours",
-      "priority": "P3 — Medium",
-      "complaintId": "CIV-2026-000003",
-      "estimatedActionTime": "Expected action within 2 hours",
-      "studentName": "Jakka Swapnika Krishna",
-      "studentEmail": "jakkaswapnikakrishna@gmail.com",
-      "location": {
-        "floor": "Ground Floor",
-        "specificLocation": "Near Boys Washroom",
-        "block": "A Block"
+      "year": "3",
+      "phone": "06281181993",
+      "createdAt": "2026-08-22T09:14:12.928Z",
+      "role": "student",
+      "department": "Computer Science & Engineering (CSE)",
+      "studentId": "241FA04302",
+      "name": "krishna",
+      "passwordHash": "$2b$10$ziH4g6ZkHRbFWVbRHPQOqeqE8GT2vbpe00CvR3jgK96A1TUeIi0Mu",
+      "id": "usr-1787390052928-xztmy",
+      "email": "krishna@gmail.com",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "statusChangeAlerts": true,
+        "smsAlerts": true
+      }
+    },
+    {
+      "year": "3",
+      "studentId": "241FA04500",
+      "email": "vu.241fa04509@gmail.com",
+      "createdAt": "2026-08-22T09:49:09.266Z",
+      "passwordHash": "$2b$10$wQydoKIqhqh10fnFqKRoA.YFLuGTztceEks6rcil8.NPWTKq4np0m",
+      "role": "student",
+      "department": "Computer Science & Engineering (CSE)",
+      "name": "Swapnika Krishna Jakka",
+      "phone": "06281181993",
+      "id": "usr-1787392149265-vpt6c",
+      "notificationPreferences": {
+        "smsAlerts": true,
+        "emailAlerts": true,
+        "statusChangeAlerts": true
+      }
+    },
+    {
+      "year": "3",
+      "phone": "9876543210",
+      "role": "student",
+      "name": "Pavani",
+      "notificationPreferences": {
+        "statusChangeAlerts": true,
+        "emailAlerts": true,
+        "smsAlerts": true
       },
-      "category": "Water",
-      "status": "Submitted",
-      "aiRawAnalysis": {
-        "estimatedResolutionTime": "Expected resolution within 24 hours",
-        "category": "Water",
-        "priority": "P3 — Medium",
-        "aiSummary": "water leakage reported at A Block, Ground Floor (Near Boys Washroom). Issue analyzed for Maintenance Department (Plumbing Wing) attention.",
-        "estimatedActionTime": "Expected action within 2 hours",
-        "responsibleDepartment": "Maintenance Department (Plumbing Wing)",
-        "severity": "Medium"
-      },
-      "createdAt": "2026-08-22T03:20:08.981Z",
-      "description": "water leakage",
-      "userId": "usr-1787368731357-anpcx"
+      "createdAt": "2026-08-27T04:36:01.346Z",
+      "id": "usr-1787805361346-d8wts",
+      "studentId": "241FA04436",
+      "email": "vu.241fa04436@gmail",
+      "department": "Computer Science & Engineering (CSE)",
+      "passwordHash": "$2b$10$oa7iovuWs2WTJ1C/gI1sue6Fmdjxb.Yr6z4D7JceAGRSUvTfKBmrK"
+    },
+    {
+      "id": "usr-1787920051283-1s32x",
+      "name": "teju",
+      "studentId": "261FA04332",
+      "email": "vu.261fa04432@gmail.com",
+      "phone": "6281181993",
+      "department": "Computer Science & Engineering (CSE)",
+      "year": "1",
+      "role": "student",
+      "passwordHash": "$2b$10$gAh9kJ77XJSkmhkH.fz6WO5zhThFTeD5f26sIAxgUokmnwgvX8UV.",
+      "createdAt": "2026-08-28T12:27:31.283Z",
+      "notificationPreferences": {
+        "emailAlerts": true,
+        "smsAlerts": true,
+        "statusChangeAlerts": true
+      }
     }
   ],
-  "complaintHistory": [
-    {
-      "id": "hst-1787297182904-1",
-      "complaintId": "CIV-2026-000001",
-      "newStatus": "Submitted",
-      "action": "Complaint Submitted",
-      "changedBy": "Student (Swapnika Jakka)",
-      "changedByRole": "student",
-      "remark": "Complaint registered in campus portal.",
-      "timestamp": "2026-08-21T07:26:22.904Z"
-    },
-    {
-      "id": "hst-1787297182904-2",
-      "complaintId": "CIV-2026-000001",
-      "newStatus": "Submitted",
-      "action": "AI Triage & Analysis Completed",
-      "changedBy": "CivicMind AI Engine",
-      "changedByRole": "system",
-      "remark": "Assigned Category: Water | Severity: High | Priority: P2 — High | Department: Maintenance Department",
-      "timestamp": "2026-08-21T07:26:22.904Z"
-    },
-    {
-      "id": "hst-1787297282011-fmr",
-      "complaintId": "CIV-2026-000001",
-      "previousStatus": "Submitted",
-      "newStatus": "Submitted",
-      "action": "Admin Updated Complaint Details",
-      "changedBy": "Admin (Campus Administrator)",
-      "changedByRole": "admin",
-      "remark": "Updated details (Dept: Maintenance Department, Priority: P2 — High)",
-      "timestamp": "2026-08-21T07:28:02.011Z"
-    },
-    {
-      "id": "hst-1787297299992-nhg",
-      "complaintId": "CIV-2026-000001",
-      "previousStatus": "Submitted",
-      "newStatus": "Resolved",
-      "action": "Status changed to Resolved",
-      "changedBy": "Admin (Campus Administrator)",
-      "changedByRole": "admin",
-      "remark": "Updated details (Dept: Maintenance Department, Priority: P2 — High)",
-      "timestamp": "2026-08-21T07:28:19.992Z"
-    },
-    {
-      "id": "hst-1787301783328-1",
-      "complaintId": "CIV-2026-000002",
-      "newStatus": "Submitted",
-      "action": "Complaint Submitted",
-      "changedBy": "Student (Swapnika Jakka)",
-      "changedByRole": "student",
-      "remark": "Complaint registered in campus portal.",
-      "timestamp": "2026-08-21T08:43:03.328Z"
-    },
-    {
-      "id": "hst-1787301783328-2",
-      "complaintId": "CIV-2026-000002",
-      "newStatus": "Submitted",
-      "action": "AI Triage & Analysis Completed",
-      "changedBy": "CivicMind AI Engine",
-      "changedByRole": "system",
-      "remark": "Assigned Category: Classroom | Severity: Medium | Priority: P3 — Medium | Department: Hostel Administration",
-      "timestamp": "2026-08-21T08:43:03.328Z"
-    },
-    {
-      "id": "hst-1787301979024-w2u",
-      "complaintId": "CIV-2026-000002",
-      "previousStatus": "Submitted",
-      "newStatus": "Under Review",
-      "action": "Status changed to Under Review",
-      "changedBy": "Admin (Campus Administrator)",
-      "changedByRole": "admin",
-      "remark": "Updated details (Dept: Maintenance Department, Priority: P3 — Normal)",
-      "timestamp": "2026-08-21T08:46:19.024Z"
-    }
-  ],
+  "complaints": [],
+  "complaintHistory": [],
   "counters": {
     "year": 2026,
-    "complaintSeq": 3
+    "complaintSeq": 0
   }
 }

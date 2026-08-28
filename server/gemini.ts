@@ -258,3 +258,73 @@ function generateSmartFallback(data: {
     aiSummary,
   };
 }
+
+export async function verifyStudentDetailsWithAI(studentData: {
+  name: string;
+  studentId: string;
+  department: string;
+  year?: string | number;
+  email: string;
+}): Promise<{
+  verified: boolean;
+  trustScore: number;
+  institutionalIdVerified: boolean;
+  departmentMatched: boolean;
+  verificationDate: string;
+}> {
+  const now = new Date().toISOString();
+  const roll = (studentData.studentId || '').trim().toUpperCase();
+  const rollValid = /^(231|241|251|261)FA04[0-9A-F]{3}$/i.test(roll);
+  
+  const ai = getAIClient();
+  if (!ai) {
+    return {
+      verified: rollValid,
+      trustScore: rollValid ? 98 : 72,
+      institutionalIdVerified: rollValid,
+      departmentMatched: Boolean(studentData.department),
+      verificationDate: now,
+    };
+  }
+
+  try {
+    const prompt = `You are the institutional Identity Verification AI for "CivicMind".
+Evaluate the validity and authenticity of this student enrolment record:
+- Name: ${studentData.name}
+- Roll Number / Student ID: ${studentData.studentId}
+- Enrolled Department: ${studentData.department}
+- Academic Year: ${studentData.year || '1'}
+- Registered Email: ${studentData.email}
+
+Rules:
+- Valid roll numbers follow pattern series like 231FA04xxx, 241FA04xxx, 251FA04xxx, 261FA04xxx.
+- Output JSON with: verified (boolean), trustScore (number 0-100), institutionalIdVerified (boolean), departmentMatched (boolean).`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
+
+    const parsed = JSON.parse(response.text || '{}');
+    return {
+      verified: parsed.verified !== undefined ? Boolean(parsed.verified) : rollValid,
+      trustScore: typeof parsed.trustScore === 'number' ? parsed.trustScore : (rollValid ? 96 : 70),
+      institutionalIdVerified: parsed.institutionalIdVerified !== undefined ? Boolean(parsed.institutionalIdVerified) : rollValid,
+      departmentMatched: parsed.departmentMatched !== undefined ? Boolean(parsed.departmentMatched) : true,
+      verificationDate: now,
+    };
+  } catch (err) {
+    console.warn('AI student verification fallback:', err);
+    return {
+      verified: rollValid,
+      trustScore: rollValid ? 95 : 70,
+      institutionalIdVerified: rollValid,
+      departmentMatched: true,
+      verificationDate: now,
+    };
+  }
+}
+

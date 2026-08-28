@@ -83,3 +83,93 @@ export const CAMPUS_DEPARTMENTS_AND_DEGREES = [
   'Sciences & Humanities',
   'Campus Administration',
 ] as const;
+
+export interface CategoryAdminDef {
+  category: string;
+  adminName: string;
+  email: string;
+  department: string;
+  phone: string;
+  description: string;
+}
+
+export const COMPLAINT_CATEGORIES = [
+  'Water Supply & Plumbing',
+  'Electricity & Lighting',
+  'Sanitation & Cleanliness',
+  'Civil Infrastructure & Carpentry',
+  'Hostel Amenities & Living',
+  'Wi-Fi & Network Operations',
+  'Campus Security & Safety',
+  'Classroom & Lab Facilities',
+  'Canteen & Food Quality',
+  'Transport & Logistics',
+] as const;
+
+export const CATEGORY_ADMINS: CategoryAdminDef[] = [
+  {
+    category: 'All Categories (Super Administrator)',
+    adminName: 'krishna',
+    email: 'jakkaswapnika@gmail.com',
+    department: 'Campus Administration',
+    phone: '6281181993',
+    description: 'Central Governance & Multi-Department Triage Lead',
+  },
+  {
+    category: 'Water Supply & Plumbing',
+    adminName: 'Suresh Patel',
+    email: 'admin.water@civicmind.edu',
+    department: 'Maintenance Department (Plumbing Wing)',
+    phone: '9876500001',
+    description: 'Lead Administrator for campus water supply, piping & drainage',
+  },
+  {
+    category: 'Electricity & Lighting',
+    adminName: 'Ramesh Sharma',
+    email: 'admin.electrical@civicmind.edu',
+    department: 'Electrical Department',
+    phone: '9876500002',
+    description: 'Lead Administrator for power systems, backup grids & lighting',
+  },
+  {
+    category: 'Sanitation & Cleanliness',
+    adminName: 'Sunita Devi',
+    email: 'admin.sanitation@civicmind.edu',
+    department: 'Sanitation & Housekeeping',
+    phone: '9876500003',
+    description: 'Lead Administrator for washroom hygiene & waste management',
+  },
+  {
+    category: 'Civil Infrastructure & Carpentry',
+    adminName: 'Anil Verma',
+    email: 'admin.civil@civicmind.edu',
+    department: 'Civil Infrastructure Team',
+    phone: '9876500004',
+    description: 'Lead Administrator for buildings, fixtures & structural repair',
+  },
+  {
+    category: 'Hostel Amenities & Living',
+    adminName: 'Priya Rao',
+    email: 'admin.hostel@civicmind.edu',
+    department: 'Hostel Administration',
+    phone: '9876500005',
+    description: 'Chief Warden & Residential Facilities Lead',
+  },
+  {
+    category: 'Wi-Fi & Network Operations',
+    adminName: 'Vikram Reddy',
+    email: 'admin.it@civicmind.edu',
+    department: 'IT & Network Operations',
+    phone: '9876500006',
+    description: 'Lead Network Engineer for campus Wi-Fi & connectivity',
+  },
+  {
+    category: 'Campus Security & Safety',
+    adminName: 'Col. Gurpreet Singh',
+    email: 'admin.security@civicmind.edu',
+    department: 'Campus Security & Safety',
+    phone: '9876500007',
+    description: 'Chief Security Officer for physical safety & access control',
+  },
+];
+

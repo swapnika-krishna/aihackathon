@@ -22,7 +22,6 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
         setIsTransitioning(false);
       };
       img.onerror = () => {
-        // Fallback to jpg if webp fails
         if (targetImageUrl.endsWith('.webp')) {
           const fallback = targetImageUrl.replace('.webp', '.jpg');
           setActiveImageUrl(fallback);
@@ -38,24 +37,28 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
     return null;
   }
 
-  // Determine overlay color based on theme and tint
+  // Calculate adaptive overlay for optimum contrast and readability in all themes
   const getOverlayBackground = () => {
-    const opacity = settings.overlayOpacity;
+    const userOpacity = settings.overlayOpacity || 0.35;
     
     if (settings.theme === 'light') {
-      return `rgba(255, 255, 255, ${Math.min(0.85, Math.max(0.20, opacity))})`;
+      // Light theme: high-contrast clean white frost overlay
+      const lightOpacity = Math.min(0.92, Math.max(0.75, userOpacity + 0.45));
+      return `rgba(255, 255, 255, ${lightOpacity})`;
     }
 
+    // Dark theme: deep rich slate/zinc backdrop so text is always 100% sharp
+    const darkOpacity = Math.min(0.92, Math.max(0.72, userOpacity + 0.40));
     switch (settings.overlayTint) {
       case 'emerald':
-        return `rgba(6, 26, 20, ${opacity})`;
+        return `rgba(4, 20, 15, ${darkOpacity})`;
       case 'cyan':
-        return `rgba(8, 28, 36, ${opacity})`;
+        return `rgba(6, 20, 28, ${darkOpacity})`;
       case 'slate':
-        return `rgba(15, 23, 42, ${opacity})`;
+        return `rgba(15, 23, 42, ${darkOpacity})`;
       case 'zinc':
       default:
-        return `rgba(9, 9, 11, ${opacity})`;
+        return `rgba(9, 9, 11, ${darkOpacity})`;
     }
   };
 
@@ -78,7 +81,7 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
         }}
       />
 
-      {/* Adaptive Tint & Darkness Overlay for text readability */}
+      {/* Adaptive High-Contrast Protective Overlay for crystal-clear readability */}
       <div
         className="absolute inset-0 transition-colors duration-500"
         style={{
@@ -86,12 +89,12 @@ export const CampusBackground: React.FC<CampusBackgroundProps> = ({ currentView 
         }}
       />
 
-      {/* Subtle vignette gradient for enhanced depth & contrast */}
+      {/* Additional subtle gradient shield for header and content zones */}
       <div 
         className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
           settings.theme === 'light'
-            ? 'bg-gradient-to-b from-white/10 via-transparent to-white/30'
-            : 'bg-radial-gradient from-transparent via-zinc-950/5 to-zinc-950/40'
+            ? 'bg-gradient-to-b from-white/60 via-transparent to-white/80'
+            : 'bg-gradient-to-b from-zinc-950/70 via-transparent to-zinc-950/80'
         }`} 
       />
     </div>

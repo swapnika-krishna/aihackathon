@@ -9,12 +9,28 @@ export interface User {
   department: string;
   year?: string | number; // e.g. "3"
   role: UserRole;
+  adminCategory?: string; // For Category-specific Admins (e.g. "Water Supply & Plumbing", "Electrical & Lighting", etc.) or "All"
+  aiStudentVerification?: {
+    verified: boolean;
+    trustScore: number;
+    institutionalIdVerified: boolean;
+    departmentMatched: boolean;
+    verificationDate: string;
+  };
   createdAt: string;
   notificationPreferences?: {
     emailAlerts: boolean;
     smsAlerts: boolean;
     statusChangeAlerts: boolean;
   };
+}
+
+export interface CategoryAdminConfig {
+  category: string;
+  adminName: string;
+  email: string;
+  department: string;
+  roleDescription: string;
 }
 
 export type ComplaintStatus =

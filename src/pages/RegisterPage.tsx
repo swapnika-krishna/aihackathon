@@ -10,10 +10,15 @@ import {
   ArrowRight, 
   AlertCircle,
   CheckCircle2,
-  Sparkles
+  Sparkles,
+  ShieldCheck,
+  Send,
+  EyeOff,
+  Inbox
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { CAMPUS_DEPARTMENTS_AND_DEGREES, isValidRollNumber, ROLL_NUMBER_FORMAT_HINT } from '../constants/campus';
+import { CampusMailboxModal } from '../components/CampusMailboxModal';
 
 interface RegisterPageProps {
   setCurrentView: (view: string) => void;
@@ -33,6 +38,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
     confirmPassword: '',
   });
 
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [otpMessage, setOtpMessage] = useState<string | null>(null);
+  const [showMailbox, setShowMailbox] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -41,6 +52,34 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
       ...formData,
       [e.target.name]: e.target.value,
     });
+  };
+
+  const handleSendVerificationCode = async () => {
+    if (!formData.email.trim()) {
+      setError('Please enter your email address to receive a verification code');
+      return;
+    }
+    setError(null);
+    setIsSendingOtp(true);
+    setOtpMessage(null);
+
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to dispatch verification code');
+      }
+      setIsOtpSent(true);
+      setOtpMessage(data.message || `6-digit verification code sent to ${formData.email}.`);
+    } catch (err: any) {
+      setError(err.message || 'Could not send verification code');
+    } finally {
+      setIsSendingOtp(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -57,7 +96,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
       return;
     }
     if (!isValidRollNumber(formData.studentId.trim())) {
-      setError(`Invalid Roll Number. Roll number must be in the pattern 231FA04001 to 231FA04F80 (or 241, 251, 261 series e.g., 241FA04001).`);
+      setError(`Invalid Roll Number format. Must be in the pattern 231FA04001 to 231FA04F80 (or 241, 251, 261 series e.g., 241FA04001).`);
       return;
     }
     if (!formData.email.trim()) {
@@ -83,6 +122,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
       department: formData.department,
       year: formData.year,
       password: formData.password,
+      verificationCode: verificationCode.trim() || undefined,
     });
 
     setIsSubmitting(false);
@@ -94,44 +134,49 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
     }
   };
 
-  const handleDemoFill = () => {
-    setFormData({
-      name: 'Jakka Swapnika Krishna',
-      studentId: '241FA04509',
-      email: 'jakkaswapnikakrishna@gmail.com',
-      phone: '6281181993',
-      department: 'Computer Science & Engineering (CSE)',
-      year: '3',
-      password: 'Password@123',
-      confirmPassword: 'Password@123',
-    });
-    setError(null);
-  };
-
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 relative">
       <div className="max-w-xl w-full">
         
-        <div className="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl text-zinc-900 dark:text-zinc-100">
           
           {/* Header */}
           <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-3 shadow-inner">
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 mb-3 shadow-sm">
               <GraduationCap className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
               Student Registration
             </h2>
-            <p className="text-xs text-zinc-400 mt-1">
-              Create your official student account to submit & track campus complaints
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+              Create your verified student profile to lodge and track campus issues
+            </p>
+          </div>
+
+          {/* AI Student Identity Verification & Privacy Badge */}
+          <div className="mb-5 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs space-y-1.5">
+            <div className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
+              <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>AI Identity Verification & Privacy Protection</span>
+            </div>
+            <p className="text-zinc-700 dark:text-zinc-400 text-[11px] leading-relaxed">
+              Student credentials are automatically validated by AI. For fair and unbiased complaint handling, your personal contact details are <strong>masked and hidden from administrators</strong>.
             </p>
           </div>
 
           {/* Error notice */}
           {error && (
-            <div className="mb-5 p-3.5 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{error}</span>
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">{error}</span>
+            </div>
+          )}
+
+          {/* OTP message notice */}
+          {otpMessage && (
+            <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">{otpMessage}</span>
             </div>
           )}
 
@@ -140,8 +185,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
             {/* Row 1: Name & Student ID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Full Name <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Full Name <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
@@ -152,8 +197,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Jakka Swapnika Krishna"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    placeholder="e.g. Rahul Sharma"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                     required
                   />
                 </div>
@@ -161,11 +206,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Student ID / Roll No <span className="text-rose-400">*</span>
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    Student ID / Roll No <span className="text-rose-500">*</span>
                   </label>
-                  <span className="text-[10px] text-emerald-400/80 font-mono">
-                    Pattern: 231FA04001 - 231FA04F80
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400/80 font-mono">
+                    231FA... / 241FA...
                   </span>
                 </div>
                 <div className="relative">
@@ -177,8 +222,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="studentId"
                     value={formData.studentId}
                     onChange={handleChange}
-                    placeholder="e.g. 241FA04509 (or 231/241/251/261 series)"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 uppercase"
+                    placeholder="e.g. 241FA04509"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 uppercase"
                     required
                   />
                 </div>
@@ -188,8 +233,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
             {/* Row 2: Email & Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Campus / Personal Email <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Campus / Personal Email <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
@@ -200,15 +245,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="e.g. jakkaswapnikakrishna@gmail.com"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    placeholder="e.g. student@gmail.com"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Phone Number
                 </label>
                 <div className="relative">
@@ -221,16 +266,55 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="e.g. 9876543210"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                   />
                 </div>
               </div>
             </div>
 
+            {/* Email OTP Verification Row */}
+            <div className="p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-2xl space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  Email Verification Code
+                </label>
+                <div className="flex items-center gap-3">
+                  {isOtpSent && (
+                    <button
+                      type="button"
+                      onClick={() => setShowMailbox(true)}
+                      className="text-xs font-semibold text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-1 transition-colors"
+                    >
+                      <Inbox className="w-3.5 h-3.5" />
+                      <span>Check Sent Email</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSendVerificationCode}
+                    disabled={isSendingOtp || !formData.email.trim()}
+                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                  >
+                    <Send className="w-3 h-3" />
+                    <span>{isSendingOtp ? 'Sending...' : (isOtpSent ? 'Resend Code' : 'Send Code to Email')}</span>
+                  </button>
+                </div>
+              </div>
+
+              <input
+                type="text"
+                maxLength={6}
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="Enter 6-digit code sent to your email"
+                className="w-full pl-3.5 pr-3.5 py-2 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl text-sm font-mono text-emerald-600 dark:text-emerald-400 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
             {/* Row 3: Department & Year */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Department
                 </label>
                 <div className="relative">
@@ -241,7 +325,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="department"
                     value={formData.department}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                   >
                     {CAMPUS_DEPARTMENTS_AND_DEGREES.map((dept) => (
                       <option key={dept} value={dept}>
@@ -253,7 +337,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Academic Year
                 </label>
                 <div className="relative">
@@ -264,7 +348,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     name="year"
                     value={formData.year}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                   >
                     <option value="1">1st Year (Freshman)</option>
                     <option value="2">2nd Year (Sophomore)</option>
@@ -279,8 +363,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
             {/* Row 4: Password & Confirm Password */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Password <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Password <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
@@ -292,15 +376,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     value={formData.password}
                     onChange={handleChange}
                     placeholder="At least 6 chars"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Confirm Password <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Confirm Password <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
@@ -312,7 +396,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     placeholder="Repeat password"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                     required
                   />
                 </div>
@@ -331,7 +415,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin"></span>
-                  Registering Account...
+                  AI Validating Student Identity & Registering...
                 </span>
               ) : (
                 <>
@@ -342,26 +426,29 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ setCurrentView }) =>
             </button>
           </form>
 
-          {/* Quick Demo Fill & Return */}
-          <div className="mt-6 pt-5 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="text-emerald-400 hover:text-emerald-300 underline font-medium flex items-center gap-1"
-            >
-              <Sparkles className="w-3.5 h-3.5" /> Auto-fill Demo Data (Swapnika Krishna, 241FA04509)
-            </button>
-
+          {/* Return to Login */}
+          <div className="mt-6 pt-5 border-t border-zinc-200 dark:border-zinc-800/80 text-center text-xs">
             <button
               type="button"
               onClick={() => setCurrentView('login')}
-              className="text-zinc-400 hover:text-zinc-200"
+              className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
             >
-              Already registered? <span className="text-emerald-400 font-semibold">Sign In</span>
+              Already registered? <span className="text-emerald-600 dark:text-emerald-400 font-semibold underline">Sign In</span>
             </button>
           </div>
 
         </div>
+
+        {/* Campus Mailbox Modal */}
+        <CampusMailboxModal
+          isOpen={showMailbox}
+          onClose={() => setShowMailbox(false)}
+          filterEmail={formData.email}
+          onSelectCode={(code) => {
+            setVerificationCode(code);
+            setShowMailbox(false);
+          }}
+        />
 
       </div>
     </div>

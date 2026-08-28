@@ -83,10 +83,8 @@ class Database {
       this.saveLocal();
     }
 
-    // Ensure designated admin krishna (jakkaswapnika@gmail.com) exists
-    this.ensureAdminAccount();
-    // Ensure default student Jakka Swapnika Krishna (jakkaswapnikakrishna@gmail.com / 241FA04509) exists
-    this.ensureStudentAccount();
+    // Ensure category admins exist
+    this.ensureCategoryAdmins();
 
     // 2. Initialize Firebase Firestore Cloud Database
     try {
@@ -129,7 +127,7 @@ class Database {
         }
       }
 
-      this.ensureAdminAccount();
+      this.ensureCategoryAdmins();
 
       // Sync complaints from Firestore
       const complaintsCol = collection(this.firestoreDb, 'complaints');
@@ -162,108 +160,127 @@ class Database {
     }
   }
 
-  private ensureAdminAccount() {
+  private ensureCategoryAdmins() {
     const salt = bcrypt.genSaltSync(10);
-    const adminPasswordHash = bcrypt.hashSync('admin123', salt);
+    const defaultPasswordHash = bcrypt.hashSync('admin123', salt);
 
-    let admin = this.data.users.find(
-      (u) => u.email.toLowerCase().trim() === 'jakkaswapnika@gmail.com'
-    );
-
-    if (admin) {
-      admin.name = 'krishna';
-      admin.role = 'admin';
-      admin.department = 'Campus Administration';
-      admin.passwordHash = adminPasswordHash;
-    } else {
-      admin = {
+    const categoryAdminsList: Array<{
+      id: string;
+      name: string;
+      email: string;
+      phone: string;
+      department: string;
+      adminCategory: string;
+    }> = [
+      {
         id: 'usr-admin-krishna',
         name: 'krishna',
         email: 'jakkaswapnika@gmail.com',
         phone: '6281181993',
         department: 'Campus Administration',
-        role: 'admin',
-        passwordHash: adminPasswordHash,
-        createdAt: new Date().toISOString(),
-        notificationPreferences: {
-          emailAlerts: true,
-          smsAlerts: true,
-          statusChangeAlerts: true,
-        },
-      };
-      this.data.users.push(admin);
-    }
+        adminCategory: 'All Categories',
+      },
+      {
+        id: 'usr-admin-water',
+        name: 'Suresh Patel',
+        email: 'admin.water@civicmind.edu',
+        phone: '9876500001',
+        department: 'Maintenance Department (Plumbing Wing)',
+        adminCategory: 'Water Supply & Plumbing',
+      },
+      {
+        id: 'usr-admin-electrical',
+        name: 'Ramesh Sharma',
+        email: 'admin.electrical@civicmind.edu',
+        phone: '9876500002',
+        department: 'Electrical Department',
+        adminCategory: 'Electricity & Lighting',
+      },
+      {
+        id: 'usr-admin-sanitation',
+        name: 'Sunita Devi',
+        email: 'admin.sanitation@civicmind.edu',
+        phone: '9876500003',
+        department: 'Sanitation & Housekeeping',
+        adminCategory: 'Sanitation & Cleanliness',
+      },
+      {
+        id: 'usr-admin-civil',
+        name: 'Anil Verma',
+        email: 'admin.civil@civicmind.edu',
+        phone: '9876500004',
+        department: 'Civil Infrastructure Team',
+        adminCategory: 'Civil Infrastructure & Carpentry',
+      },
+      {
+        id: 'usr-admin-hostel',
+        name: 'Priya Rao',
+        email: 'admin.hostel@civicmind.edu',
+        phone: '9876500005',
+        department: 'Hostel Administration',
+        adminCategory: 'Hostel Amenities & Living',
+      },
+      {
+        id: 'usr-admin-it',
+        name: 'Vikram Reddy',
+        email: 'admin.it@civicmind.edu',
+        phone: '9876500006',
+        department: 'IT & Network Operations',
+        adminCategory: 'Wi-Fi & Network Operations',
+      },
+      {
+        id: 'usr-admin-security',
+        name: 'Col. Gurpreet Singh',
+        email: 'admin.security@civicmind.edu',
+        phone: '9876500007',
+        department: 'Campus Security & Safety',
+        adminCategory: 'Campus Security & Safety',
+      },
+    ];
 
-    // Clean up any placeholder admin accounts
+    categoryAdminsList.forEach((cadm) => {
+      let existing = this.data.users.find(
+        (u) => u.email.toLowerCase().trim() === cadm.email.toLowerCase().trim()
+      );
+
+      if (existing) {
+        existing.name = cadm.name;
+        existing.role = 'admin';
+        existing.department = cadm.department;
+        existing.adminCategory = cadm.adminCategory;
+        if (!existing.passwordHash) {
+          existing.passwordHash = defaultPasswordHash;
+        }
+      } else {
+        const newAdmin: User & { passwordHash: string } = {
+          id: cadm.id,
+          name: cadm.name,
+          email: cadm.email,
+          phone: cadm.phone,
+          department: cadm.department,
+          role: 'admin',
+          adminCategory: cadm.adminCategory,
+          passwordHash: defaultPasswordHash,
+          createdAt: new Date().toISOString(),
+          notificationPreferences: {
+            emailAlerts: true,
+            smsAlerts: true,
+            statusChangeAlerts: true,
+          },
+        };
+        this.data.users.push(newAdmin);
+        if (this.firestoreDb) {
+          this.persistUserToCloud(newAdmin);
+        }
+      }
+    });
+
+    // Clean up outdated placeholder demo accounts
     this.data.users = this.data.users.filter(
       (u) => !(u.email.toLowerCase() === 'admin@campus.edu' && u.role === 'admin')
     );
 
     this.saveLocal();
-    if (this.firestoreDb && admin) {
-      this.persistUserToCloud(admin);
-    }
-  }
-
-  private ensureStudentAccount() {
-    const salt = bcrypt.genSaltSync(10);
-    const studentPasswordHash = bcrypt.hashSync('Password@123', salt);
-
-    let student = this.data.users.find(
-      (u) =>
-        u.email.toLowerCase().trim() === 'jakkaswapnikakrishna@gmail.com' ||
-        (u.studentId && u.studentId.toUpperCase().trim() === '241FA04509')
-    );
-
-    if (student) {
-      student.name = 'Jakka Swapnika Krishna';
-      student.email = 'jakkaswapnikakrishna@gmail.com';
-      student.studentId = '241FA04509';
-      student.phone = '6281181993';
-      student.department = 'Computer Science & Engineering (CSE)';
-      student.year = '3';
-      student.role = 'student';
-      student.passwordHash = studentPasswordHash;
-    } else {
-      student = {
-        id: 'usr-student-swapnika',
-        name: 'Jakka Swapnika Krishna',
-        studentId: '241FA04509',
-        email: 'jakkaswapnikakrishna@gmail.com',
-        phone: '6281181993',
-        department: 'Computer Science & Engineering (CSE)',
-        year: '3',
-        role: 'student',
-        passwordHash: studentPasswordHash,
-        createdAt: new Date().toISOString(),
-        notificationPreferences: {
-          emailAlerts: true,
-          smsAlerts: true,
-          statusChangeAlerts: true,
-        },
-      };
-      this.data.users.push(student);
-    }
-
-    // Clean up old demo user if present
-    this.data.users = this.data.users.filter(
-      (u) => !(u.email.toLowerCase() === 'rahul@example.com' && u.id !== student?.id)
-    );
-
-    // Update any complaints assigned to old email to new student
-    this.data.complaints.forEach((c) => {
-      if (c.studentEmail === 'rahul@example.com' || c.studentIdNumber === '231FA04001') {
-        c.studentEmail = 'jakkaswapnikakrishna@gmail.com';
-        c.studentIdNumber = '241FA04509';
-        c.studentName = 'Jakka Swapnika Krishna';
-        c.userId = student!.id;
-      }
-    });
-
-    this.saveLocal();
-    if (this.firestoreDb && student) {
-      this.persistUserToCloud(student);
-    }
   }
 
   private seedInitialData() {
@@ -278,6 +295,7 @@ class Database {
           email: 'jakkaswapnika@gmail.com',
           phone: '6281181993',
           department: 'Campus Administration',
+          adminCategory: 'All Categories',
           role: 'admin',
           passwordHash: adminPasswordHash,
           createdAt: new Date().toISOString(),
@@ -530,6 +548,113 @@ class Database {
 
   public getAllComplaints(): Complaint[] {
     return this.data.complaints;
+  }
+
+  /**
+   * Returns complaints filtered for the logged-in category admin,
+   * with student personal information masked/hidden from admin view for privacy & unbiased resolution.
+   */
+  public getComplaintsForAdmin(adminUser?: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    adminCategory?: string;
+  }): Complaint[] {
+    let list = this.data.complaints;
+
+    // If admin is assigned to a specific category (not 'All' or 'All Categories')
+    if (adminUser?.adminCategory && !adminUser.adminCategory.toLowerCase().includes('all')) {
+      const targetCat = adminUser.adminCategory.toLowerCase().trim();
+      list = list.filter((c) => {
+        const cCat = (c.category || '').toLowerCase();
+        const cDept = (c.department || '').toLowerCase();
+        return cCat.includes(targetCat) || targetCat.includes(cCat) || cDept.includes(targetCat);
+      });
+    }
+
+    // Mask student personal identification details to protect student privacy
+    return list.map((c) => {
+      const rawRoll = c.studentIdNumber || '';
+      const maskedRoll = rawRoll.length >= 6 
+        ? `${rawRoll.substring(0, 5)}****${rawRoll.slice(-2)}`
+        : (rawRoll ? '••••••' : '');
+      const rawPhone = c.studentPhone || '';
+      const maskedPhone = rawPhone.length >= 4
+        ? `••••••••${rawPhone.slice(-2)}`
+        : '••••••••';
+
+      return {
+        ...c,
+        studentName: maskedRoll ? `Student (${maskedRoll})` : 'Student (Verified Identity)',
+        studentEmail: '••••••@institution.edu',
+        studentPhone: maskedPhone,
+        studentIdNumber: maskedRoll,
+        userName: maskedRoll ? `Student (${maskedRoll})` : 'Student (Verified Identity)',
+        userStudentId: maskedRoll,
+      };
+    });
+  }
+
+  public updateUserAIStudentVerification(userId: string, verification: any) {
+    const user = this.data.users.find((u) => u.id === userId);
+    if (user) {
+      user.aiStudentVerification = verification;
+      this.saveLocal();
+      if (this.firestoreDb) {
+        this.persistUserToCloud(user as any);
+      }
+    }
+  }
+
+  // OTP Storage & Verification
+  private otpStore: Map<string, { code: string; expiresAt: number }> = new Map();
+
+  public storeEmailOtp(email: string, code: string, validityMinutes = 10) {
+    const normalized = email.toLowerCase().trim();
+    const expiresAt = Date.now() + validityMinutes * 60 * 1000;
+    this.otpStore.set(normalized, { code, expiresAt });
+  }
+
+  public verifyEmailOtp(email: string, code: string): boolean {
+    const normalized = email.toLowerCase().trim();
+    const record = this.otpStore.get(normalized);
+    if (!record) return false;
+    if (Date.now() > record.expiresAt) {
+      this.otpStore.delete(normalized);
+      return false;
+    }
+    if (record.code === code.trim()) {
+      this.otpStore.delete(normalized);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Resets all complaint data, complaint history and sequence counters
+   * to start with ZERO data stored in the database.
+   */
+  public async resetDatabase(): Promise<void> {
+    this.data.complaints = [];
+    this.data.complaintHistory = [];
+    this.data.counters = {
+      complaintSeq: 0,
+      year: new Date().getFullYear(),
+    };
+    this.saveLocal();
+
+    if (this.firestoreDb) {
+      try {
+        await setDoc(doc(this.firestoreDb, 'system', 'counters'), {
+          complaintSeq: 0,
+          year: new Date().getFullYear(),
+        });
+        console.log('[Firestore] Database reset sequence executed.');
+      } catch (err) {
+        console.warn('[Firestore] Error during reset:', err);
+      }
+    }
   }
 
   public getComplaintById(idOrComplaintId: string): Complaint | null {

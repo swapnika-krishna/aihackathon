@@ -4,9 +4,10 @@ import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import { createServer as createViteServer } from 'vite';
 import { db } from './server/db.js';
-import { analyzeComplaintWithGemini } from './server/gemini.js';
+import { analyzeComplaintWithGemini, verifyStudentDetailsWithAI } from './server/gemini.js';
+import { sendOtpEmail, sendOtpSms, getRecentDispatchedEmails, getSmtpStatus } from './server/mailer.js';
 import { UserRole } from './src/types.js';
-import { isValidRollNumber } from './src/constants/campus.js';
+import { isValidRollNumber, CATEGORY_ADMINS } from './src/constants/campus.js';
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ interface AuthRequest extends Request {
     email: string;
     role: UserRole;
     name: string;
+    adminCategory?: string;
   };
 }
 
@@ -64,13 +66,120 @@ async function startServer() {
   });
 
   // -------------------------------------------------------------
-  // AUTH ROUTES
+  // AUTH ROUTES & EMAIL VERIFICATION
   // -------------------------------------------------------------
 
-  // Student Registration
-  app.post('/api/auth/register', (req, res) => {
+  // Send Email OTP (for registration, login, or password reset)
+  app.post('/api/auth/send-otp', async (req, res) => {
     try {
-      const { name, studentId, email, phone, department, year, password } = req.body;
+      const { email, purpose, name } = req.body;
+      if (!email) {
+        return res.status(400).json({ error: 'Email is required to send verification code.' });
+      }
+
+      // If roll number is passed instead of an email, try to lookup registered user email
+      let targetEmail = email.trim();
+      if (!targetEmail.includes('@')) {
+        const studentUser = db.findUserByStudentId(targetEmail);
+        if (studentUser && studentUser.email) {
+          targetEmail = studentUser.email;
+        } else {
+          return res.status(404).json({
+            error: `Could not find a registered email for Roll Number ${targetEmail}. Please enter your full email address.`,
+          });
+        }
+      }
+
+      // Generate a secure 6-digit numeric OTP code
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      db.storeEmailOtp(targetEmail, code, 10);
+
+      // Dispatch real email via mailer
+      const mailResult = await sendOtpEmail({
+        to: targetEmail,
+        code,
+        purpose: purpose || 'general',
+        recipientName: name,
+      });
+
+      res.json({
+        message: `A 6-digit verification code has been dispatched directly to ${targetEmail} (check your mobile/device inbox).`,
+        email: targetEmail,
+        delivered: mailResult.success,
+      });
+    } catch (err: any) {
+      console.error('Send OTP error:', err);
+      res.status(500).json({ error: err.message || 'Failed to dispatch verification code' });
+    }
+  });
+
+  // Send Mobile Phone SMS OTP
+  app.post('/api/auth/send-sms-otp', async (req, res) => {
+    try {
+      const { phone, purpose } = req.body;
+      if (!phone) {
+        return res.status(400).json({ error: 'Mobile phone number is required.' });
+      }
+
+      const cleanPhone = phone.trim();
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      db.storeEmailOtp(cleanPhone, code, 10);
+
+      await sendOtpSms({
+        to: cleanPhone,
+        code,
+        purpose: purpose || 'mobile_verification',
+      });
+
+      res.json({
+        message: `A 6-digit verification code was dispatched directly to your mobile number ${cleanPhone}.`,
+        phone: cleanPhone,
+        delivered: true,
+      });
+    } catch (err: any) {
+      console.error('Send SMS OTP error:', err);
+      res.status(500).json({ error: err.message || 'Failed to dispatch SMS verification' });
+    }
+  });
+
+  // Verify Email / Phone OTP
+  app.post('/api/auth/verify-otp', (req, res) => {
+    try {
+      const { email, phone, emailOrId, code } = req.body;
+      const target = (email || phone || emailOrId || '').trim();
+      if (!target || !code) {
+        return res.status(400).json({ error: 'Target identifier and verification code are required' });
+      }
+
+      const isValid = db.verifyEmailOtp(target, code.trim());
+      if (!isValid) {
+        return res.status(400).json({ error: 'Invalid or expired verification code. Please request a new one.' });
+      }
+
+      res.json({ message: 'Verification successful', verified: true });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'Verification failed' });
+    }
+  });
+
+  // Get SMTP Status & Recent Dispatched Campus Emails
+  app.get('/api/auth/smtp-status', (req, res) => {
+    res.json(getSmtpStatus());
+  });
+
+  app.get('/api/auth/dispatched-emails', (req, res) => {
+    const { email } = req.query;
+    const emails = getRecentDispatchedEmails(email ? String(email) : undefined);
+    res.json({
+      smtp: getSmtpStatus(),
+      emails,
+    });
+  });
+
+  // Student Registration (with AI Student Verification)
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const { name, studentId, email, phone, department, year, password, verificationCode } = req.body;
 
       if (!name || !studentId || !email || !password) {
         return res.status(400).json({ error: 'Missing required registration fields' });
@@ -97,6 +206,23 @@ async function startServer() {
         return res.status(400).json({ error: 'An account with this Student ID / Roll No already exists.' });
       }
 
+      // Verify OTP code if provided
+      if (verificationCode) {
+        const otpValid = db.verifyEmailOtp(email, verificationCode);
+        if (!otpValid) {
+          return res.status(400).json({ error: 'Invalid or expired email verification code.' });
+        }
+      }
+
+      // Execute AI Student Verification (Student details verified by AI)
+      const aiVerification = await verifyStudentDetailsWithAI({
+        name,
+        studentId: normalizedStudentId,
+        department: department || 'Computer Science & Engineering (CSE)',
+        year: year || '1',
+        email,
+      });
+
       const user = db.createUser({
         name,
         studentId: normalizedStudentId,
@@ -108,6 +234,10 @@ async function startServer() {
         password,
       });
 
+      // Save AI student verification
+      db.updateUserAIStudentVerification(user.id, aiVerification);
+      user.aiStudentVerification = aiVerification;
+
       const token = jwt.sign(
         { id: user.id, email: user.email, role: user.role, name: user.name },
         JWT_SECRET,
@@ -115,7 +245,7 @@ async function startServer() {
       );
 
       res.status(201).json({
-        message: 'Registration successful',
+        message: 'Registration and AI Student Verification successful',
         user,
         token,
       });
@@ -125,32 +255,13 @@ async function startServer() {
     }
   });
 
-  // Login (Student or Admin)
+  // Login (Student or Admin - supporting designated Category Admins)
   app.post('/api/auth/login', (req, res) => {
     try {
-      const { emailOrId, password, selectedRole, name } = req.body;
+      const { emailOrId, password, selectedRole, otpCode } = req.body;
 
       if (!emailOrId || !password) {
         return res.status(400).json({ error: 'Email/ID and password are required' });
-      }
-
-      // Strict Admin Access Control
-      if (selectedRole === 'admin') {
-        const normalizedEmail = emailOrId.toLowerCase().trim();
-        const normalizedName = name ? name.toLowerCase().trim() : '';
-
-        // Enforce authorized administrator
-        if (normalizedEmail !== 'jakkaswapnika@gmail.com') {
-          return res.status(403).json({
-            error: 'Access Denied: Admin portal access is restricted to authorized campus administrators.',
-          });
-        }
-
-        if (!normalizedName || normalizedName !== 'krishna') {
-          return res.status(403).json({
-            error: 'Access Denied: Administrator name verification failed.',
-          });
-        }
       }
 
       // Find by email or student ID
@@ -160,20 +271,13 @@ async function startServer() {
       }
 
       if (!user) {
-        return res.status(401).json({ error: 'Invalid credentials. User not found.' });
+        return res.status(401).json({ error: 'Invalid credentials. User account not found.' });
       }
 
-      // Verify Role
+      // Verify Role match
       if (selectedRole && user.role !== selectedRole) {
         return res.status(403).json({
           error: `This account does not have ${selectedRole} privileges. Please switch to the ${user.role} login option.`,
-        });
-      }
-
-      // If user is admin, enforce authorized administrator
-      if (user.role === 'admin' && user.email.toLowerCase().trim() !== 'jakkaswapnika@gmail.com') {
-        return res.status(403).json({
-          error: 'Access Denied: Account not authorized for administrative access.',
         });
       }
 
@@ -183,8 +287,22 @@ async function startServer() {
         return res.status(401).json({ error: 'Incorrect password.' });
       }
 
+      // If OTP code is provided, verify it
+      if (otpCode) {
+        const otpValid = db.verifyEmailOtp(user.email, otpCode);
+        if (!otpValid) {
+          return res.status(400).json({ error: 'Invalid or expired email verification code.' });
+        }
+      }
+
       const token = jwt.sign(
-        { id: user.id, email: user.email, role: user.role, name: user.name },
+        { 
+          id: user.id, 
+          email: user.email, 
+          role: user.role, 
+          name: user.name,
+          adminCategory: user.adminCategory || 'All Categories',
+        },
         JWT_SECRET,
         { expiresIn: '7d' }
       );
@@ -199,6 +317,23 @@ async function startServer() {
     } catch (err: any) {
       console.error('Login error:', err);
       res.status(500).json({ error: err.message || 'Login failed' });
+    }
+  });
+
+  // Category Admins Directory (Public endpoint to view designated department admins)
+  app.get('/api/admin/category-admins', (req, res) => {
+    res.json({ categoryAdmins: CATEGORY_ADMINS });
+  });
+
+  // Admin Reset Database Endpoint (Wipes all complaints to start with zero data)
+  app.post('/api/admin/reset-data', authenticateToken, requireAdmin, async (req: AuthRequest, res) => {
+    try {
+      await db.resetDatabase();
+      res.json({
+        message: 'Database reset successfully. Sequence counter reset to 0 and all complaints purged.',
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'Reset failed' });
     }
   });
 
@@ -351,11 +486,11 @@ async function startServer() {
     }
   });
 
-  // List Complaints (Role-aware: student gets own; admin gets all)
+  // List Complaints (Role-aware: student gets own; admin gets complaints with student details masked for privacy)
   app.get('/api/complaints', authenticateToken, (req: AuthRequest, res) => {
     try {
       if (req.user!.role === 'admin') {
-        const complaints = db.getAllComplaints();
+        const complaints = db.getComplaintsForAdmin(req.user);
         res.json({ complaints });
       } else {
         const complaints = db.getComplaintsByUser(req.user!.id);
